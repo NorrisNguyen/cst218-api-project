@@ -2,10 +2,21 @@ const Task = require("../models/Task");
 
 async function getAllItems(req, res) {
   try {
-    const items = await Task.find({ userId: req.userId });
+    const { keyword } = req.query; // 
+    
+    let query = { userId: req.userId };
+
+    if (keyword) {
+      query.$or = [
+        { title: { $regex: keyword, $options: "i" } },    
+        { description: { $regex: keyword, $options: "i" } }
+      ];
+    }
+
+    const items = await Task.find(query);
 
     return res.status(200).json({
-      message: "Tasks retrieved",
+      message: keyword ? `Search results for "${keyword}"` : "Tasks retrieved",
       data: items
     });
   } catch (err) {
